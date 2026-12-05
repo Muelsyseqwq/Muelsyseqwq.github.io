@@ -4,7 +4,8 @@ export default defineAstroPaperConfig({
   site: {
     url: "https://muelsyseqwq.github.io/",
     title: "Muelsyse",
-    description: "A student from Beijing Forestry University.",
+    description:
+      "Muelsyse 的个人技术博客 — 记录操作系统、计算机网络实验与多模态学习论文精读。",
     author: "Muelsyse",
     profile: "https://github.com/Muelsyseqwq",
     ogImage: "site-og.png",
@@ -13,7 +14,7 @@ export default defineAstroPaperConfig({
     dir: "ltr",
   },
   posts: {
-    perPage: 4,
+    perPage: 6,
     perIndex: 4,
     scheduledPostMargin: 15 * 60 * 1000,
   },
@@ -22,19 +23,27 @@ export default defineAstroPaperConfig({
     dynamicOgImage: false,
     showArchives: true,
     showBackButton: true,
-    editPost: { enabled: false },
+    editPost: {
+      enabled: true,
+      url: "https://github.com/Muelsyseqwq/Muelsyseqwq.github.io/edit/main/",
+    },
     search: "pagefind",
   },
   socials: [
     {
       name: "github",
       url: "https://github.com/Muelsyseqwq",
-      linkTitle: "Muelsyse on GitHub",
+      linkTitle: "GitHub (@Muelsyseqwq)",
     },
     {
       name: "mail",
       url: "mailto:yanghaotian.bjfu@gmail.com",
-      linkTitle: "Send an email to Muelsyse",
+      linkTitle: "发送邮件至 yanghaotian.bjfu@gmail.com",
+    },
+    {
+      name: "rss",
+      url: "/rss.xml",
+      linkTitle: "RSS 订阅更新",
     },
   ],
   shareLinks: [],

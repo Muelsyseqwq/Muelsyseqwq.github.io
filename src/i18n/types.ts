@@ -11,6 +11,13 @@ export interface UIStrings {
   post: {
     publishedAt: string;
     updatedAt: string;
+    readingTime: string;
+    wordCount: string;
+    toc: string;
+    seriesLabel: string;
+    seriesProgress: string;
+    copyCode: string;
+    copiedCode: string;
     sharePostIntro: string;
     sharePostOn: string;
     sharePostViaEmail: string;
@@ -27,10 +34,17 @@ export interface UIStrings {
     page: string;
   };
   home: {
+    tagline: string;
+    bio: string;
     socialLinks: string;
+    collectionsTitle: string;
+    collectionsViewAll: string;
     featured: string;
     recentPosts: string;
     allPosts: string;
+    statsPosts: string;
+    statsCollections: string;
+    statsTags: string;
   };
   footer: {
     copyright: string;
@@ -48,12 +62,14 @@ export interface UIStrings {
 
     collectionsTitle: string;
     collectionsDesc: string;
+    collectionCount: string;
 
     archivesTitle: string;
     archivesDesc: string;
 
     searchTitle: string;
     searchDesc: string;
+    popularTags: string;
   };
   a11y: {
     skipToContent: string;

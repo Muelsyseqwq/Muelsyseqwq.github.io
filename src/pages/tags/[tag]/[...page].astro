@@ -37,14 +37,14 @@ const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 ---
 
-<Layout title={`${t.pages.tagTitle}: ${tagName} | ${config.site.title}`}>
+<Layout title={`#${tagName} | ${config.site.title}`}>
   <Header />
 
   <Breadcrumb />
 
   <Main
-    pageTitle={`${t.pages.tagTitle}: ${tagName}`}
-    pageDesc={`${t.pages.tagDesc} "${tagName}".`}
+    pageTitle={`#${tagName}`}
+    pageDesc={`${t.pages.tagDesc}「${tagName}」的全部笔记（共 ${page.total} 篇）`}
   >
     <ul>
       {page.data.map(data => <Card {...data} />)}

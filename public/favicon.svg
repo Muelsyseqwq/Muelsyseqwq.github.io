@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Muelsyse">
   <defs>
     <linearGradient id="background" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#7c3aed" />
-      <stop offset="1" stop-color="#2563eb" />
+      <stop stop-color="#0f766e" />
+      <stop offset="1" stop-color="#0284c7" />
     </linearGradient>
   </defs>
   <rect width="128" height="128" rx="28" fill="url(#background)" />

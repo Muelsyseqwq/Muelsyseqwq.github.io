@@ -11,8 +11,15 @@ export default {
     search: "Search",
   },
   post: {
-    publishedAt: "Published at",
+    publishedAt: "Published",
     updatedAt: "Updated",
+    readingTime: "{{minutes}} min read",
+    wordCount: "{{words}} words",
+    toc: "On this page",
+    seriesLabel: "Series",
+    seriesProgress: "Part {{current}} of {{total}}",
+    copyCode: "Copy",
+    copiedCode: "Copied",
     sharePostIntro: "Share this post:",
     sharePostOn: "Share this post on {{platform}}",
     sharePostViaEmail: "Share this post via email",
@@ -29,33 +36,43 @@ export default {
     page: "Page",
   },
   home: {
-    socialLinks: "Social Links",
-    featured: "Featured",
+    tagline: "Computer Science Student at Beijing Forestry University",
+    bio: "Turning systems labs, multimodal paper readings, and engineering practice into structured notes worth revisiting.",
+    socialLinks: "Links",
+    collectionsTitle: "Learning Series",
+    collectionsViewAll: "All series",
+    featured: "Featured Notes",
     recentPosts: "Recent Posts",
-    allPosts: "All Posts",
+    allPosts: "Browse all posts",
+    statsPosts: "Posts",
+    statsCollections: "Series",
+    statsTags: "Tags",
   },
   footer: {
     copyright: "Copyright",
-    allRightsReserved: "All rights reserved.",
+    allRightsReserved: "Built with Astro.",
   },
   pages: {
     tagTitle: "Tag",
-    tagDesc: "All the articles with the tag",
+    tagDesc: "All articles tagged with",
 
     tagsTitle: "Tags",
-    tagsDesc: "All the tags used in posts.",
+    tagsDesc: "Browse notes by technical topic and keyword.",
 
     postsTitle: "Posts",
-    postsDesc: "All the articles I've posted.",
+    postsDesc: "All lab notes, paper reviews, and engineering articles.",
 
     collectionsTitle: "Collections",
-    collectionsDesc: "Explore posts grouped into learning series and topics.",
+    collectionsDesc:
+      "Structured series across computer systems, networking labs, and paper reading.",
+    collectionCount: "{{count}} posts",
 
     archivesTitle: "Archives",
-    archivesDesc: "All the articles I've archived.",
+    archivesDesc: "Chronological timeline of all published notes.",
 
     searchTitle: "Search",
-    searchDesc: "Search any article ...",
+    searchDesc: "Full-text search across all articles and notes.",
+    popularTags: "Quick filter by tag",
   },
   a11y: {
     skipToContent: "Skip to content",
@@ -69,7 +86,7 @@ export default {
   },
   notFound: {
     title: "404 Not Found",
-    message: "Page Not Found",
-    goHome: "Go back home",
+    message: "This page seems to have wandered off.",
+    goHome: "Back to home",
   },
 } satisfies UIStrings;

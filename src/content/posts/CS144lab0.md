@@ -1,25 +1,15 @@
 ---
-
 title: CS144-Lab0
-
 author: Muelsyse
-
 pubDatetime: 2026-08-17T18:14:31+08:00
-
-featured: true
-
+featured: false
 draft: false
-
 tags:
   - Computer Network
   - CS144
-
 series: CS144
-
 ogImage: ../../assets/images/cs144/cs144_lab0.png
-
-description: CS144 Lab 0 实验记录：网络测试、WebGet 与 ByteStream 的实现。
-
+description: "CS144 Lab 0 实验记录：虚拟机环境配置、网络连通测试、WebGet 客户端与循环缓冲区 ByteStream 的实现。"
 ---
 
 ![海边城市的黄昏](../../assets/images/cs144/cs144_lab0.png)

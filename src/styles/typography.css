@@ -6,7 +6,7 @@
     @apply prose;
     font-family: var(--font-article);
     font-weight: 400;
-    line-height: 1.85;
+    line-height: 1.88;
     letter-spacing: 0.015em;
 
     h1,
@@ -15,18 +15,24 @@
     h4,
     th {
       @apply text-foreground mb-3;
+      font-family: var(--font-app);
       letter-spacing: -0.01em;
       line-height: 1.4;
     }
 
-    h1,
+    h1 {
+      font-weight: 700;
+    }
+
     h2 {
-      font-weight: 500;
+      @apply border-border mt-10 border-b pb-2;
+      font-weight: 600;
     }
 
     h3,
     h4 {
-      font-weight: 500;
+      @apply mt-7;
+      font-weight: 600;
     }
 
     p,
@@ -41,11 +47,11 @@
 
     strong,
     th {
-      font-weight: 500;
+      font-weight: 600;
     }
 
     a {
-      @apply text-foreground hover:text-accent wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
+      @apply text-accent hover:text-accent/80 wrap-break-word underline decoration-dashed underline-offset-4 transition-colors focus-visible:no-underline;
     }
 
     ul {
@@ -61,11 +67,11 @@
     }
 
     img {
-      @apply border-border mx-auto border;
+      @apply border-border mx-auto rounded-lg border shadow-xs;
     }
 
     img[role="button"] {
-      @apply cursor-zoom-in;
+      @apply cursor-zoom-in transition-transform duration-200 hover:scale-[1.005];
 
       &:focus-visible {
         @apply outline-2 outline-offset-2 outline-dashed;
@@ -73,17 +79,19 @@
     }
 
     figcaption {
-      @apply opacity-75;
+      @apply text-muted-foreground text-center text-sm;
     }
 
     table {
+      @apply my-6 block w-full overflow-x-auto text-sm sm:table;
+
       th,
       td {
-        @apply border-border border p-2;
+        @apply border-border border px-3 py-2;
       }
 
       th {
-        @apply py-1.5;
+        @apply bg-surface py-2 font-semibold;
       }
 
       th[align="center"],
@@ -103,16 +111,16 @@
     }
 
     code {
-      @apply bg-muted/75 text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
+      @apply bg-muted text-foreground rounded-md px-1.5 py-0.5 text-[0.875em] wrap-break-word before:content-none after:content-none;
       letter-spacing: normal;
     }
 
     .astro-code code {
-      @apply flex-[1_0_100%] bg-inherit p-0;
+      @apply flex-[1_0_100%] bg-inherit p-0 text-sm;
     }
 
     blockquote {
-      @apply border-s-accent/80 wrap-break-word opacity-80;
+      @apply border-s-accent bg-surface/60 rounded-e-lg py-1 pe-4 wrap-break-word not-italic opacity-90;
     }
 
     details:not(.callout) {
@@ -124,13 +132,28 @@
     }
 
     pre {
-      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
+      @apply focus-visible:outline-accent rounded-lg focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
     }
   }
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
+  .code-block-wrapper {
+    position: relative;
+    margin-block: 1.5rem;
+  }
+
+  .code-block-toolbar {
+    position: absolute;
+    top: 0.5rem;
+    inset-inline-end: 0.625rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
   .astro-code {
-    @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+    @apply outline-border flex rounded-lg border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
   }
 
   html[data-theme="dark"] .astro-code {
@@ -138,7 +161,6 @@
   }
 
   /* Styles for Shiki transformers */
-  /* https://shiki.style/packages/transformers */
   .astro-code {
     .line.diff.add {
       @apply relative inline-block w-full bg-green-400/20 before:absolute before:-left-3 before:text-green-500 before:content-['+'];

@@ -1,22 +1,16 @@
 ---
 title: SigLIP
-
 author: Muelsyse
-
 pubDatetime: 2026-08-27T19:38:51+08:00
-
-featured: true
-
+featured: false
 draft: false
-
 tags:
   - LMM
   - Paper Reading
   - SigLIP
-
-series: Papper Reading
-
-description: "阅读 'SigLIP' 论文笔记。"
+series: Paper Reading
+ogImage: ../../assets/images/Papper_Reading/SigLIP/SigLIP.jpg
+description: "SigLIP 论文阅读笔记：从 CLIP 双向交叉熵到 Sigmoid 对比损失的解耦设计与分布式轮转计算优化。"
 ---
 
 ![SigLIP](../../assets/images/Papper_Reading/SigLIP/SigLIP.jpg)
@@ -120,7 +114,7 @@ z_{ij}
 }_{\mathcal{L}_{ij}}
 $$
 
-`CLIP` 在算 `softmax` 的时候需要两次 `all-gather` 操作, 把不同 GPU 的 feature 汇聚,开销很大, 同时每个GPU都需要保存一个 batch 的feature, 然后才能计算 `softmax`, 而文中提出的实现不需要使用 `all-gather` 操作, 只需要 $D$ 次轮转即可, 同时只需要保存 $b\times b$ 的 logits,  计算完即可释放, 显存开销也小。 具体如下图所示:
+`CLIP` 在算 `softmax` 的时候需要两次 `all-gather` 操作, 把不同 GPU 的 feature 汇聚,开销很大, 同时每个GPU都需要保存一个 batch 的feature, 然后才能计算 `softmax`, 而文中提出的实现不需要使用 `all-gather` 操作, 只需要 $D$ 次轮转即可, 同时只需要保存 $b\times b$ 的 logits, 计算完即可释放, 显存开销也小。 具体如下图所示:
 
 ![SigLIP](../../assets/images/Papper_Reading/SigLIP/SigLIP-sigmoid.png)
 

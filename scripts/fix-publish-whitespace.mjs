@@ -13,7 +13,7 @@ const paths = [".", ":(exclude)AGENTS.md", ":(exclude)CLAUDE.md"];
 
 export function cleanWhitespace(text, markdown = false) {
   // Keep existing line endings and Markdown's explicit two-space hard breaks.
-  const cleaned = text.replace(/([^\r\n]*)(\r\n|\n|\r|$)/g, (match, line, eol) => {
+  const cleaned = text.replace(/([^\r\n]*)(\r\n|\n|\r|$)/g, (_match, line, eol) => {
     const trimmed = line.replace(/[ \t]+$/, "");
     const hardBreak = markdown && trimmed.length > 0 && / {2,}$/.test(line);
     return trimmed + (hardBreak ? "  " : "") + eol;

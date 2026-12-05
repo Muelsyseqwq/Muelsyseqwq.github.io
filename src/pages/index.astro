@@ -1,5 +1,6 @@
 ---
-import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import { getCollection, type CollectionEntry } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import profileImage from "@/assets/images/profile.png";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
@@ -10,7 +11,9 @@ import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
+import { getUniqueTags } from "@/utils/getUniqueTags";
+import { getSeriesMeta, getSeriesSlug } from "@/utils/seriesMeta";
+import { tplStr, useTranslations } from "@/i18n";
 import config from "@/config";
 
 const { socials, posts: postsConfig } = config;
@@ -22,7 +25,30 @@ const posts = await getCollection("posts");
 const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const uniqueTags = getUniqueTags(sortedPosts);
 const homePath = getRelativeLocaleUrl(locale, "");
+
+const groupedSeries = sortedPosts.reduce(
+  (groups, post) => {
+    const series = post.data.series;
+    if (!series) return groups;
+    (groups[series] ??= []).push(post);
+    return groups;
+  },
+  {} as Record<string, CollectionEntry<"posts">[]>
+);
+
+const seriesEntries = Object.entries(groupedSeries)
+  .map(([name, items]) => ({
+    name,
+    slug: getSeriesSlug(name),
+    count: items.length,
+    meta: getSeriesMeta(name),
+  }))
+  .sort(
+    (a, b) =>
+      a.meta.priority - b.meta.priority || a.name.localeCompare(b.name, locale)
+  );
 ---
 
 <Layout>
@@ -31,52 +57,151 @@ const homePath = getRelativeLocaleUrl(locale, "");
     id="main-content"
     data-layout="index"
     data-home-path={homePath}
-    class="app-layout my-1"
+    class="app-layout py-2"
   >
-    <section id="hero" class="border-border border-b pt-8 pb-6">
-      <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+    <!-- Hero Section -->
+    <section id="hero" class="border-border border-b pt-8 pb-8 sm:pt-10">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
         <div
-          class="border-border h-28 w-28 shrink-0 overflow-hidden rounded-md border"
+          class="border-border ring-accent/15 h-28 w-28 shrink-0 overflow-hidden rounded-2xl border shadow-sm ring-4 sm:h-32 sm:w-32"
         >
-          <img
-            src={profileImage.src}
+          <Image
+            src={profileImage}
+            width={256}
+            height={256}
             alt="Muelsyse's avatar"
             class="h-full w-full object-cover object-[62%_28%]"
             loading="eager"
           />
         </div>
-        <div>
-          <h1 class="text-4xl font-bold sm:text-5xl">Muelsyse</h1>
-          <p class="mt-3 text-lg">
-            A student from Beijing Forestry University.
+
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+              {config.site.author}
+            </h1>
+            <span
+              class="border-accent/25 bg-accent/10 text-accent rounded-full border px-2.5 py-0.5 text-xs font-medium"
+            >
+              {t.home.tagline}
+            </span>
+          </div>
+
+          <p
+            class="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base"
+          >
+            {t.home.bio}
           </p>
-          <p class="text-muted-foreground mt-1">
-            Personal notes, projects, and things worth remembering.
-          </p>
+
+          <div
+            class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm"
+          >
+            <div
+              class="text-muted-foreground flex items-center gap-3 tabular-nums"
+            >
+              <a
+                href={getRelativeLocaleUrl(locale, "posts")}
+                class="hover:text-accent transition-colors"
+              >
+                <strong class="text-foreground font-semibold">
+                  {sortedPosts.length}
+                </strong>{" "}
+                {t.home.statsPosts}
+              </a>
+              <span aria-hidden="true" class="opacity-40">·</span>
+              <a
+                href={getRelativeLocaleUrl(locale, "collections")}
+                class="hover:text-accent transition-colors"
+              >
+                <strong class="text-foreground font-semibold">
+                  {seriesEntries.length}
+                </strong>{" "}
+                {t.home.statsCollections}
+              </a>
+              <span aria-hidden="true" class="opacity-40">·</span>
+              <a
+                href={getRelativeLocaleUrl(locale, "tags")}
+                class="hover:text-accent transition-colors"
+              >
+                <strong class="text-foreground font-semibold">
+                  {uniqueTags.length}
+                </strong>{" "}
+                {t.home.statsTags}
+              </a>
+            </div>
+
+            {
+              socials.length > 0 && (
+                <div class="flex items-center gap-1 sm:ms-auto">
+                  <Socials />
+                </div>
+              )
+            }
+          </div>
         </div>
       </div>
-      {
-        socials.length > 0 && (
-          <div class="mt-4 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">
-              {t.home.socialLinks}:
-            </div>
-            <Socials />
-          </div>
-        )
-      }
     </section>
 
+    <!-- Learning Series / Collections Overview -->
+    {
+      seriesEntries.length > 0 && (
+        <section
+          id="collections-overview"
+          class="border-border border-b pt-9 pb-8"
+        >
+          <div class="mb-4 flex items-baseline justify-between gap-4">
+            <h2 class="text-xl font-bold tracking-tight sm:text-2xl">
+              {t.home.collectionsTitle}
+            </h2>
+            <a
+              href={getRelativeLocaleUrl(locale, "collections")}
+              class="text-muted-foreground hover:text-accent inline-flex items-center gap-1 text-sm transition-colors"
+            >
+              <span>{t.home.collectionsViewAll}</span>
+              <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
+            </a>
+          </div>
+
+          <div class="grid gap-3.5 sm:grid-cols-3">
+            {seriesEntries.map(({ slug, count, meta }) => (
+              <a
+                href={`${getRelativeLocaleUrl(locale, "collections")}#${slug}`}
+                class="group border-border bg-surface/50 hover:border-accent/50 hover:bg-surface flex flex-col justify-between rounded-xl border p-4 transition-all duration-200"
+              >
+                <div>
+                  <div class="mb-2 flex items-center justify-between gap-2">
+                    <span class="bg-accent/10 text-accent rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold">
+                      {meta.badge}
+                    </span>
+                    <span class="text-muted-foreground text-xs tabular-nums">
+                      {tplStr(t.pages.collectionCount, { count })}
+                    </span>
+                  </div>
+                  <h3 class="text-foreground group-hover:text-accent text-[15px] leading-snug font-semibold transition-colors">
+                    {meta.title}
+                  </h3>
+                  <p class="text-muted-foreground mt-1.5 line-clamp-2 text-xs leading-relaxed">
+                    {meta.description}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Featured Posts -->
     {
       featuredPosts.length > 0 && (
         <section
           id="featured"
           class:list={[
-            "pt-12 pb-6",
+            "pt-9 pb-6",
             { "border-border border-b": recentPosts.length > 0 },
           ]}
         >
-          <h2 class="text-2xl font-semibold tracking-wide">
+          <h2 class="mb-2 text-xl font-bold tracking-tight sm:text-2xl">
             {t.home.featured}
           </h2>
           <ul>
@@ -88,10 +213,11 @@ const homePath = getRelativeLocaleUrl(locale, "");
       )
     }
 
+    <!-- Recent Posts -->
     {
       recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">
+        <section id="recent-posts" class="pt-9 pb-4">
+          <h2 class="mb-2 text-xl font-bold tracking-tight sm:text-2xl">
             {t.home.recentPosts}
           </h2>
           <ul>
@@ -104,9 +230,12 @@ const homePath = getRelativeLocaleUrl(locale, "");
     }
 
     <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
+      <LinkButton
+        href={getRelativeLocaleUrl(locale, "posts")}
+        class="border-border bg-surface hover:border-accent/50 hover:text-accent rounded-full border px-5 py-2 text-sm font-medium transition-all"
+      >
         {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
+        <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
       </LinkButton>
     </div>
   </main>

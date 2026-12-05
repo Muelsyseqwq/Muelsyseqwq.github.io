@@ -1,0 +1,86 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { getSeriesMeta, getSeriesSlug } from "@/utils/seriesMeta";
+import { tplStr, useTranslations } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  seriesName: string;
+  currentPostId: string;
+  seriesPosts: CollectionEntry<"posts">[];
+};
+
+const { seriesName, currentPostId, seriesPosts } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const meta = getSeriesMeta(seriesName);
+const orderedPosts = [...seriesPosts].sort((a, b) => {
+  const diff =
+    new Date(a.data.pubDatetime).getTime() -
+    new Date(b.data.pubDatetime).getTime();
+  return meta.order === "asc" ? diff : -diff;
+});
+
+const currentIndex = orderedPosts.findIndex(p => p.id === currentPostId);
+const collectionsHref = `${getRelativeLocaleUrl(locale, "collections")}#${getSeriesSlug(seriesName)}`;
+---
+
+{
+  orderedPosts.length > 0 && (
+    <section
+      data-pagefind-ignore
+      aria-label={t.post.seriesLabel}
+      class="border-border bg-surface/50 mt-6 rounded-xl border p-4"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-sm">
+          <span class="bg-accent/15 text-accent rounded-md px-2 py-0.5 text-xs font-semibold">
+            {t.post.seriesLabel}
+          </span>
+          <a
+            href={collectionsHref}
+            class="text-foreground hover:text-accent font-semibold transition-colors"
+          >
+            {meta.title}
+          </a>
+        </div>
+        {currentIndex >= 0 && (
+          <span class="text-muted-foreground text-xs tabular-nums">
+            {tplStr(t.post.seriesProgress, {
+              current: currentIndex + 1,
+              total: orderedPosts.length,
+            })}
+          </span>
+        )}
+      </div>
+
+      {orderedPosts.length > 1 && (
+        <ol class="border-border mt-3 space-y-1.5 border-t pt-3 text-sm">
+          {orderedPosts.map((item, idx) => {
+            const isCurrent = item.id === currentPostId;
+            return (
+              <li class="flex items-baseline gap-2">
+                <span class="text-muted-foreground w-5 shrink-0 font-mono text-xs tabular-nums">
+                  {String(idx + 1).padStart(2, "0")}.
+                </span>
+                {isCurrent ? (
+                  <span class="text-accent font-medium">{item.data.title}</span>
+                ) : (
+                  <a
+                    href={getPostUrl(item.id, item.filePath, locale)}
+                    class="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {item.data.title}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  )
+}

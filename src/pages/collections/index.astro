@@ -7,7 +7,8 @@ import Main from "@/components/Main.astro";
 import Card from "@/components/Card.astro";
 import Footer from "@/components/Footer.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
+import { getSeriesMeta, getSeriesSlug } from "@/utils/seriesMeta";
+import { tplStr, useTranslations } from "@/i18n";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
@@ -24,9 +25,26 @@ const groupedPosts = posts.reduce(
   {} as Record<string, CollectionEntry<"posts">[]>
 );
 
-const collections = Object.entries(groupedPosts).sort(([nameA], [nameB]) =>
-  nameA.localeCompare(nameB, locale)
-);
+const collections = Object.entries(groupedPosts)
+  .map(([name, seriesPosts]) => {
+    const meta = getSeriesMeta(name);
+    const ordered = [...seriesPosts].sort((a, b) => {
+      const diff =
+        new Date(a.data.pubDatetime).getTime() -
+        new Date(b.data.pubDatetime).getTime();
+      return meta.order === "asc" ? diff : -diff;
+    });
+    return {
+      name,
+      slug: getSeriesSlug(name),
+      meta,
+      seriesPosts: ordered,
+    };
+  })
+  .sort(
+    (a, b) =>
+      a.meta.priority - b.meta.priority || a.name.localeCompare(b.name, locale)
+  );
 ---
 
 <Layout
@@ -40,30 +58,41 @@ const collections = Object.entries(groupedPosts).sort(([nameA], [nameB]) =>
     {
       collections.length > 0 ? (
         <div class="grid gap-8">
-          {collections.map(([name, seriesPosts]) => (
+          {collections.map(({ slug, meta, seriesPosts }) => (
             <section
-              id={name.toLowerCase().replace(/\s+/g, "-")}
-              class="border-border rounded-lg border px-5 py-4"
+              id={slug}
+              class="border-border bg-surface/30 rounded-2xl border p-5 sm:p-6"
             >
-              <div class="border-border flex items-baseline justify-between gap-4 border-b pb-3">
-                <h2 class="text-xl font-semibold sm:text-2xl">{name}</h2>
-                <span class="text-muted-foreground shrink-0 text-sm">
-                  {seriesPosts.length}{" "}
-                  {seriesPosts.length === 1 ? "post" : "posts"}
-                </span>
+              <div class="border-border border-b pb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="bg-accent/10 text-accent rounded-md px-2 py-0.5 font-mono text-xs font-semibold">
+                      {meta.badge}
+                    </span>
+                    <h2 class="text-xl font-bold tracking-tight sm:text-2xl">
+                      {meta.title}
+                    </h2>
+                  </div>
+                  <span class="text-muted-foreground shrink-0 text-sm tabular-nums">
+                    {tplStr(t.pages.collectionCount, {
+                      count: seriesPosts.length,
+                    })}
+                  </span>
+                </div>
+                <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+                  {meta.description}
+                </p>
               </div>
-              <ul>
+              <ul class="mt-2">
                 {seriesPosts.map(post => (
-                  <Card variant="h3" {...post} />
+                  <Card variant="h3" hideSeries {...post} />
                 ))}
               </ul>
             </section>
           ))}
         </div>
       ) : (
-        <p class="text-muted-foreground py-8 text-center">
-          No collections yet.
-        </p>
+        <p class="text-muted-foreground py-8 text-center">暂无专栏内容</p>
       )
     }
   </Main>

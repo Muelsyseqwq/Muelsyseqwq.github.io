@@ -1,30 +1,23 @@
-
 ---
 title: QLoRA
-
 author: Muelsyse
-
 pubDatetime: 2026-08-31T19:36:05+08:00
-
-featured: true
-
+featured: false
 draft: true
-
 tags:
   - LLM quant
   - Paper Reading
   - LoRA
-
-series: Papper Reading
-
-description: "QLoRA 论文阅读和轻量级尝试"
+series: Paper Reading
+ogImage: ../../assets/images/Papper_Reading/QLoRA/QLoRA.jpg
+description: "QLoRA 论文阅读笔记：从 LoRA 低秩适配到 NF4 分位数量化、双重量化与分页优化器。"
 ---
 
 ![QLoRA](../../assets/images/Papper_Reading/QLoRA/QLoRA.jpg)
 
 ## LoRA
 
-对于 `pretrained` 的 model, 已经有了整体的知识, 想让其在某些下游任务上有更好的表现, 人们提出了 `fine-tuning`, 而全量微调需要的显存和算力都很高, 因为会更新所有的参数。 有人提出了只train一些参数,  但会增加模型的层数或者限制可用的 sequence length, 这样会引入 inference latency。并且有的方法微调后甚至达不到 base model 的效果。作者提出了LoRA, 思路来源于 "pre-trained language models have a low “instrisic dimension” and can still learn efficiently despite a random projection to a smaller subspace.", 预训练语言模型具有较低的“内在维度”。即使把参数更新限制在一个通过随机投影得到的低维子空间中，模型仍然能够有效地学习。解释如下:
+对于 `pretrained` 的 model, 已经有了整体的知识, 想让其在某些下游任务上有更好的表现, 人们提出了 `fine-tuning`, 而全量微调需要的显存和算力都很高, 因为会更新所有的参数。 有人提出了只train一些参数, 但会增加模型的层数或者限制可用的 sequence length, 这样会引入 inference latency。并且有的方法微调后甚至达不到 base model 的效果。作者提出了LoRA, 思路来源于 "pre-trained language models have a low “instrisic dimension” and can still learn efficiently despite a random projection to a smaller subspace.", 预训练语言模型具有较低的“内在维度”。即使把参数更新限制在一个通过随机投影得到的低维子空间中，模型仍然能够有效地学习。解释如下:
 
 ![解释](../../assets/images/Papper_Reading/QLoRA/first.png)
 
@@ -34,13 +27,15 @@ $$
 h = W_0x + \Delta Wx
   = W_0x + \frac{\alpha}{r}BAx
 $$
-把 B 初始化为0, 保证最初的模型是 base model, 然后只训练更新 BA 即可, 冻结 base model 的参数。
 
+把 B 初始化为0, 保证最初的模型是 base model, 然后只训练更新 BA 即可, 冻结 base model 的参数。
 
 ![LoRA](../../assets/images/Papper_Reading/QLoRA/LoRA.png)
 
 LoRA 允许人们只训练很少的参数就可以微调一个大模型, 是一个基于适配器学习的PEFT算法。它指出模型往往是过参数化, 因此可以用两个低秩矩阵代替原来的密集连接, 从而可以减少模型的参数量。另外LoRA的适配器是一个和原模型的网络块并行的结构, 在推理时计算的是已经将适配器的参数加到原模型参数上的新参数, 因此不会带来任何的推理时间的增加。
+
 ## QLoRA
+
 QLoRA 相对于 LoRA 主要是多了量化, QLoRA 使用了4bit量化。 显著降低了训练大模型使用的显存。QLoRA的优化有三个核心要点：首先是定义了一种4位标准浮点数（Normal Float 4-bit，NF4）量化，基于分块的分位数量化的量化策略；其次是双重量化，包含对普通参数的一次量化和对量化常数的再一次量化，可以进一步减小缓存占用；最后是分页优化器（Page Optimizer），用来在显存过高时用一部分内存代替显存。
 
 ### 数据类型
@@ -107,4 +102,4 @@ $$
 
 ### 分位数量化
 
-分位数量化是非线性量化,
+分位数量化是非线性量化,

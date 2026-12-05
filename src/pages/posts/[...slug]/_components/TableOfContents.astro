@@ -1,0 +1,81 @@
+---
+import type { MarkdownHeading } from "astro";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  headings: MarkdownHeading[];
+  mode: "mobile" | "desktop";
+};
+
+const { headings, mode } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const tocItems = headings.filter(h => h.depth === 2 || h.depth === 3);
+---
+
+{
+  tocItems.length >= 2 && mode === "mobile" && (
+    <details
+      data-pagefind-ignore
+      class="border-border bg-surface/60 mt-6 rounded-xl border px-4 py-3 xl:hidden"
+    >
+      <summary class="text-foreground flex cursor-pointer items-center justify-between text-sm font-semibold select-none">
+        <span>{t.post.toc}</span>
+        <span class="text-muted-foreground text-xs font-normal tabular-nums">
+          {tocItems.length}
+        </span>
+      </summary>
+      <nav aria-label={t.post.toc} class="border-border mt-2.5 border-t pt-2.5">
+        <ul class="space-y-1.5 text-sm">
+          {tocItems.map(item => (
+            <li class:list={[{ "ps-4": item.depth === 3 }]}>
+              <a
+                href={`#${item.slug}`}
+                class="text-muted-foreground hover:text-accent block py-0.5 leading-snug transition-colors"
+              >
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )
+}
+
+{
+  tocItems.length >= 2 && mode === "desktop" && (
+    <aside
+      data-pagefind-ignore
+      aria-label={t.post.toc}
+      class="absolute top-0 left-full ms-8 hidden h-full w-52 xl:block"
+    >
+      <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pe-2">
+        <div class="text-foreground mb-2.5 text-xs font-semibold tracking-wider uppercase opacity-80">
+          {t.post.toc}
+        </div>
+        <ul
+          id="desktop-toc-list"
+          class="border-border space-y-1.5 border-s text-xs leading-relaxed"
+        >
+          {tocItems.map(item => (
+            <li>
+              <a
+                href={`#${item.slug}`}
+                data-toc-link={item.slug}
+                class:list={[
+                  "text-muted-foreground hover:text-accent -ms-px block border-s-2 border-transparent py-0.5 transition-colors",
+                  item.depth === 3 ? "ps-5 text-[11.5px]" : "ps-3",
+                ]}
+              >
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  )
+}

@@ -1,6 +1,7 @@
 /* Register design tokens for Tailwind v4 */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -10,31 +11,32 @@
   --font-app:
     "Noto Sans SC Variable", "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Segoe UI", sans-serif;
-  --font-article:
-    "LXGW WenKai", "Noto Serif SC", "Songti SC", SimSun, serif;
+  --font-article: "LXGW WenKai", "Noto Serif SC", "Songti SC", SimSun, serif;
   --font-code:
     "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
-/* Light theme values */
+/* Light theme — Warm Paper & Pine Teal */
 :root,
 [data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
+  --background: #fafaf8;
+  --surface: #f2f5f3;
+  --foreground: #1b221f;
+  --accent: #0f766e;
   --accent-foreground: #ffffff;
-  --muted: #e6e6e6;
-  --muted-foreground: #6b7280;
-  --border: #ece9e9;
+  --muted: #eaeee9;
+  --muted-foreground: #5c6863;
+  --border: #e1e6e3;
 }
 
-/* Dark theme values */
+/* Dark theme — Calm Midnight Slate & Luminous Mint-Teal */
 [data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
-  --accent-foreground: #ffffff;
-  --muted: #343f60;
-  --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  --background: #10151b;
+  --surface: #161d26;
+  --foreground: #e6edf3;
+  --accent: #2dd4bf;
+  --accent-foreground: #071316;
+  --muted: #1e2733;
+  --muted-foreground: #94a3b8;
+  --border: #25303e;
 }

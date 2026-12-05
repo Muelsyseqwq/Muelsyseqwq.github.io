@@ -6,8 +6,9 @@ Website: [https://muelsyseqwq.github.io/](https://muelsyseqwq.github.io/)
 
 ## Content
 
-- **CS144:** computer networking labs and implementation notes
-- **Paper Reading:** notes on multimodal learning, edge intelligence, and feature compression
+- **MIT 6.S081:** operating system labs on RISC-V / xv6
+- **CS144:** computer networking labs and TCP implementation notes
+- **Paper Reading:** notes on multimodal learning, edge intelligence, feature compression, and quantization
 - **Other Notes:** development tools, engineering problems, and lessons learned from projects
 
 Posts live in `src/content/posts/`. Add a `series` field to a post's frontmatter to include it in a collection:

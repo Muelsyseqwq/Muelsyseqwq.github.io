@@ -18,13 +18,18 @@ const t = useTranslations(locale);
     id="main-content"
     class="app-layout my-1 flex flex-1 items-center justify-center"
   >
-    <div class="mb-14 flex flex-col items-center justify-center">
-      <h1 class="text-accent text-9xl font-bold">404</h1>
-      <span aria-hidden="true"> ¯\_(ツ)_/¯ </span>
-      <p class="mt-4 text-2xl sm:text-3xl">{t.notFound.message}</p>
+    <div class="mb-14 flex flex-col items-center justify-center text-center">
+      <h1
+        class="text-accent text-8xl font-extrabold tracking-tight sm:text-9xl"
+      >
+        404
+      </h1>
+      <p class="text-muted-foreground mt-4 text-xl sm:text-2xl">
+        {t.notFound.message}
+      </p>
       <LinkButton
         href={getRelativeLocaleUrl(locale, "")}
-        class="my-6 text-lg underline decoration-dashed underline-offset-8"
+        class="border-border bg-surface hover:border-accent/50 hover:text-accent my-8 rounded-full border px-6 py-2.5 text-sm font-medium transition-all"
       >
         {t.notFound.goHome}
       </LinkButton>
