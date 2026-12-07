@@ -2,17 +2,17 @@
 title: Missing-Semester-hw1
 author: Muelsyse
 pubDatetime: 2026-12-06T15:00:00+08:00
-featured: True
+featured: true
 draft: false
 tags:
-    - Shell
-    - Missing-Semester
-series: missing-semsester
-ogImage: ../../assets/images/missing-semester/hw1.jpg
+  - Shell
+  - Missing-Semester
+series: Missing Semester
+ogImage: ./hw1.jpg
 description: "the missing semester home work about mit"
 ---
 
-![hw1](../../assets/images/missing-semester/hw1.jpg)
+![hw1](./hw1.jpg)
 
 保研之后的第一篇博客了！最近在实习，现在算是慢慢适应了节奏，闲下来的时候还是想学点“旧时代”的遗物。
 

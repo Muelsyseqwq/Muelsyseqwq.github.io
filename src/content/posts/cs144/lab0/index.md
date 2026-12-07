@@ -8,11 +8,11 @@ tags:
   - Computer Network
   - CS144
 series: CS144
-ogImage: ../../assets/images/cs144/cs144_lab0.png
+ogImage: ./cs144_lab0.png
 description: "CS144 Lab 0 实验记录：虚拟机环境配置、网络连通测试、WebGet 客户端与循环缓冲区 ByteStream 的实现。"
 ---
 
-![海边城市的黄昏](../../assets/images/cs144/cs144_lab0.png)
+![海边城市的黄昏](./cs144_lab0.png)
 
 最近在复习计算机网络，总觉得少了点编程实践，于是在 CSdiy 上找到了 CS144。昨天刚完成 Lab 0，这篇文章记录一下配置过程和我的实现思路。
 
@@ -28,7 +28,7 @@ description: "CS144 Lab 0 实验记录：虚拟机环境配置、网络连通测
 
 我可以通过 Telnet 连接 `cs144.keithw.org`，但无法正常发送请求，本机浏览器也访问不了这个网站。因此，我改用 `baidu.com` 测试，连接和请求都没有问题。
 
-![Telnet 测试](../../assets/images/cs144/lab0_telnet.png)
+![Telnet 测试](./lab0_telnet.png)
 
 过程如下：
 
@@ -72,7 +72,7 @@ ByteStream 是一个有容量限制的字节缓冲区，可以把它理解成生
 
 最容易想到的方案是使用 `std::queue`，它符合“先进先出”的直觉。因此，我的第一版实现直接用 STL 队列存储每个字节，不过运行效率比较低。
 
-![`std::queue` 实现的测试结果](../../assets/images/cs144/lab0_bytestream_by_queue.png)
+![`std::queue` 实现的测试结果](./lab0_bytestream_by_queue.png)
 
 主要问题出在 `peek()`。这个方法需要通过 `string_view` 返回缓冲区中一段连续的字节，但 `std::queue<char>` 的接口只能访问队首的单个元素，无法直接取得一段连续内存。因此，每次 `peek()` 最多只能返回一个字节，而 `read()` 会反复调用它，直到读满 `max_len` 或缓冲区变空。大量的小粒度调用带来了明显的额外开销。
 
@@ -113,7 +113,7 @@ void Writer::push( string data )
 
 测试结果如下图所示：
 
-![循环队列优化](../../assets/images/cs144/lab0_bytestream_by_vector.png)
+![循环队列优化](./lab0_bytestream_by_vector.png)
 
 ## 总结
 

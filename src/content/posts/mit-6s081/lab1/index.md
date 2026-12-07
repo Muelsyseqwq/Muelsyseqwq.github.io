@@ -9,11 +9,11 @@ tags:
   - MIT 6.S081
   - xv6
 series: MIT 6.S081
-ogImage: ../../assets/images/MIT6.S081/Lab1/Lab1_cover.jpg
+ogImage: ./Lab1_cover.jpg
 description: "MIT 6.S081 Lab 1 实验记录：在 xv6（RISC-V）中实现 sleep、pingpong 双管道通信与 primes 多进程并发筛素数。"
 ---
 
-![Lab1_cover](../../assets/images/MIT6.S081/Lab1/Lab1_cover.jpg)
+![Lab1_cover](./Lab1_cover.jpg)
 
 保研复习的时候十分好奇OS到底是怎么实现的, 厌倦了只看知识点的走马观花复习, 所以选了 MIT 6.S081 的 操作系统课想要深入了解一下. 以下是Lab1的我的解答.
 
@@ -168,7 +168,7 @@ exit(0);
 
 这个是我觉得做的过程中最难写的, 思路其实很好理解, 从2开始 每次把一个质数的倍数筛掉, 最后留下的都是质数。下图很直观了.
 
-![primes](../../assets/images/MIT6.S081/Lab1/primes.png)
+![primes](./primes.png)
 
 对于这种流程相同只是处理的数据不同, 每次更深一步, 会想到使用递归. 按照流程模拟, 难点都在代码实现上:
 
@@ -176,11 +176,11 @@ exit(0);
 
 2. 注意 `read` 和 `write` 的系统调用的正确使用, 返回值的判断, 要判断特殊情况, 比如 `EOF` 读取结束了.
 
-![read&write](../../assets/images/MIT6.S081/Lab1/read&write.png)
+![read&write](./read&write.png)
 
 3. wait()!!!, 父进程一定要等子进程结束再 exit, 不然会出现下图这种错误, 父进程退出, 子进程仍在打印素数, xv6 shell 就可能提前显示 $ 提示符, 和后续输出混在一起. 同时 main() 和各级筛选进程都应在发送结束、关闭写端后等待自己的子进程。注意：先关闭写端，再等待，否则下一级可能一直等不到 EOF.
 
-![read&write](../../assets/images/MIT6.S081/Lab1/error.png)
+![read&write](./error.png)
 
 实现如下:
 

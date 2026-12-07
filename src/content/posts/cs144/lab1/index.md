@@ -8,11 +8,11 @@ tags:
   - Computer Network
   - CS144
 series: CS144
-ogImage: ../../assets/images/cs144/cs144_lab1.png
+ogImage: ./cs144_lab1.png
 description: "CS144 Lab 1 实验记录：TCP 流重组器（Stream Reassembler）的滑动窗口建模，以及从 unordered_map 到循环数组的性能优化。"
 ---
 
-![CS144lab1](../../assets/images/cs144/cs144_lab1.png)
+![CS144lab1](./cs144_lab1.png)
 
 有了 Lab0 的基础, Lab1 写起来就更顺手一点, 主要是理解这个模型。
 
@@ -38,7 +38,7 @@ description: "CS144 Lab 1 实验记录：TCP 流重组器（Stream Reassembler�
 3. Bytes that lie beyond the stream’s available capacity. These should be discarded. The Reassembler’s will not store any bytes that can’t be pushed to the ByteStream either immediately, or as soon as earlier bytes become known.
    同时, 存储未来的数据不应该超过本身的 `capacity`, 这些丢弃就好。
 
-![lab1_model](../../assets/images/cs144/lab1_model.png)
+![lab1_model](./lab1_model.png)
 
 如图所示, 这个一维图像表示 Tcp 接收方的接收缓冲区, 最左边的蓝色部分表示已经从 ByteStream 中 `pop` 出去了, 遇到这些字节说明重复了也不需要处理。 绿色部分表示已经写入缓冲区, 但是 `Reader` 还没有读走, 这部分是有序的。 红色部分表示乱序到达的且存储在 `Reassembler` 中的。 最后是超过 `capacity` 丢弃的。
 
@@ -59,13 +59,13 @@ description: "CS144 Lab 1 实验记录：TCP 流重组器（Stream Reassembler�
 
 并且我做了一系列可能的优化, 比如使用迭代器把 '判断是否存在, 存在加到 `string`, 删除该键值对' 三个访问 `unoodered_map` 的操作使用迭代器优化到一次, 比如使用 `emplace` 只有在 `key` 不存在时才会创建, 不过效果很一般, 结果如下图。
 
-![unordered_map](../../assets/images/cs144/lab1_unordered_map.png)
+![unordered_map](./lab1_unordered_map.png)
 
 还能怎么优化呢? 我们的数据结构使用的是 `unordered_map`, 虽然查找的平均复杂度是 `O(1)`, 不过 `unordered_map` 用重量级的独立哈希节点保存每个字节(哈希桶；指针；节点管理信息；内存对齐产生的填充),并且哈希表每次操作都要计算哈希和定位桶,`erase` 通常会销毁节点并释放堆内存,也很贵。
 
 那可以换什么数据结构? 注意到我们只需要维护一个最大长度是固定长度 `available capacity` 的区间, 我们可以使用一个循环数组维护这个区间, 每个数据存入下标 `i % capacity_`, 在访问的时候使用这个也是可以唯一确定一个下标的, 因为 `capacity_` 的大小是大于区间的,所以一定不会有重复。测试结果如下: 确实快了很多。
 
-![unordered_map](../../assets/images/cs144/lab1_vector.png)
+![unordered_map](./lab1_vector.png)
 
 ## 总结
 

@@ -9,17 +9,17 @@ tags:
   - Paper Reading
   - LoRA
 series: Paper Reading
-ogImage: ../../assets/images/Papper_Reading/QLoRA/QLoRA.jpg
+ogImage: ./QLoRA.jpg
 description: "QLoRA 论文阅读笔记：从 LoRA 低秩适配到 NF4 分位数量化、双重量化与分页优化器。"
 ---
 
-![QLoRA](../../assets/images/Papper_Reading/QLoRA/QLoRA.jpg)
+![QLoRA](./QLoRA.jpg)
 
 ## LoRA
 
 对于 `pretrained` 的 model, 已经有了整体的知识, 想让其在某些下游任务上有更好的表现, 人们提出了 `fine-tuning`, 而全量微调需要的显存和算力都很高, 因为会更新所有的参数。 有人提出了只train一些参数, 但会增加模型的层数或者限制可用的 sequence length, 这样会引入 inference latency。并且有的方法微调后甚至达不到 base model 的效果。作者提出了LoRA, 思路来源于 "pre-trained language models have a low “instrisic dimension” and can still learn efficiently despite a random projection to a smaller subspace.", 预训练语言模型具有较低的“内在维度”。即使把参数更新限制在一个通过随机投影得到的低维子空间中，模型仍然能够有效地学习。解释如下:
 
-![解释](../../assets/images/Papper_Reading/QLoRA/first.png)
+![解释](./first.png)
 
 如下图, LoRA 认为微调产生的变化的 `W` 是低秩的, 可以使用低秩分解(用两个较小的矩阵相乘表示一个较大的低秩矩阵)。比如微调后的权重 $W' = W + \Delta  W$, 只需要训练得到 $\Delta  W$ 即可(是不是有点类似于残差? 保持原来的部分, train不一样的部分)。总的来说LoRA 认为任务微调需要的权重变化可以由少数几个重要方向近似表达。
 
@@ -30,7 +30,7 @@ $$
 
 把 B 初始化为0, 保证最初的模型是 base model, 然后只训练更新 BA 即可, 冻结 base model 的参数。
 
-![LoRA](../../assets/images/Papper_Reading/QLoRA/LoRA.png)
+![LoRA](./LoRA.png)
 
 LoRA 允许人们只训练很少的参数就可以微调一个大模型, 是一个基于适配器学习的PEFT算法。它指出模型往往是过参数化, 因此可以用两个低秩矩阵代替原来的密集连接, 从而可以减少模型的参数量。另外LoRA的适配器是一个和原模型的网络块并行的结构, 在推理时计算的是已经将适配器的参数加到原模型参数上的新参数, 因此不会带来任何的推理时间的增加。
 
@@ -48,7 +48,7 @@ QLoRA 相对于 LoRA 主要是多了量化, QLoRA 使用了4bit量化。 显著�
 
 在训练期间, 主权重始终为 FP32。在推理时, 半精度权重通常能提供与 FP32 相似的精度 —— 因为只有在模型梯度更新时才需要精确的 FP32 权重。这意味着在推理时我们可以使用半精度权重, 这样我们仅需一半 GPU 显存就能获得相同的结果。
 
-![数据类型](../../assets/images/Papper_Reading/QLoRA/datatype.png)
+![数据类型](./datatype.png)
 
 但是以上精度所需显存还是太高了, 人们想出了 8 位量化, QLoRA 引入了 4 位量化。
 

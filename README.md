@@ -8,10 +8,11 @@ Website: [https://muelsyseqwq.github.io/](https://muelsyseqwq.github.io/)
 
 - **MIT 6.S081:** operating system labs on RISC-V / xv6
 - **CS144:** computer networking labs and TCP implementation notes
+- **Missing Semester:** MIT's Missing Semester shell & developer tooling exercises
 - **Paper Reading:** notes on multimodal learning, edge intelligence, feature compression, and quantization
 - **Other Notes:** development tools, engineering problems, and lessons learned from projects
 
-Posts live in `src/content/posts/`. Add a `series` field to a post's frontmatter to include it in a collection:
+Posts use a co-located page-bundle layout under `src/content/posts/<series>/<post-slug>/index.md`, with cover and inline images placed right alongside `index.md` and referenced as `./image.png`:
 
 ```yaml
 ---
@@ -23,6 +24,7 @@ draft: true
 tags:
   - CS144
 series: CS144
+ogImage: ./cover.png
 description: Notes from CS144 Lab 2.
 ---
 ```

@@ -3,10 +3,16 @@ import { BLOG_PATH } from "@/content.config";
 import { slugifyStr } from "./slugify";
 import config from "@/config";
 
+function isIndexEntry(filePath: string | undefined): boolean {
+  if (!filePath) return false;
+  return /(?:^|[/\\])index\.mdx?$/i.test(filePath);
+}
+
 function getPostPathSegments(filePath: string | undefined): string[] {
   return (
     filePath
-      ?.replace(BLOG_PATH, "")
+      ?.replace(/\\/g, "/")
+      .replace(BLOG_PATH, "")
       .split("/")
       .filter(path => path !== "")
       .filter(path => !path.startsWith("_"))
@@ -22,6 +28,9 @@ function getIdSlug(id: string): string {
 
 function getPostSlugPath(id: string, filePath: string | undefined): string {
   const pathSegments = getPostPathSegments(filePath);
+  if (isIndexEntry(filePath) && pathSegments.length > 0) {
+    return pathSegments.join("/");
+  }
   const slug = getIdSlug(id);
   return pathSegments.length > 0
     ? [...pathSegments, slug].join("/")
@@ -31,7 +40,7 @@ function getPostSlugPath(id: string, filePath: string | undefined): string {
 /**
  * Returns the slug-only path for use as a route param in `getStaticPaths`.
  * No base prefix, no locale — Astro handles those at a higher level.
- * e.g. `/examples/my-post`
+ * e.g. `/cs144/lab0`
  */
 export function getPostSlug(id: string, filePath: string | undefined): string {
   return `/${getPostSlugPath(id, filePath)}`;
@@ -41,7 +50,7 @@ export function getPostSlug(id: string, filePath: string | undefined): string {
  * Returns a fully navigable URL for use in `<a href>` and RSS links.
  * Applies both locale routing and the configured Astro base via
  * `getRelativeLocaleUrl`.
- * e.g. `/posts/my-post` or `/en/posts/my-post`
+ * e.g. `/posts/cs144/lab0`
  */
 export function getPostUrl(
   id: string,

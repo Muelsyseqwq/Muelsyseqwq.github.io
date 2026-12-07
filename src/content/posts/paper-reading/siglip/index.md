@@ -9,11 +9,11 @@ tags:
   - Paper Reading
   - SigLIP
 series: Paper Reading
-ogImage: ../../assets/images/Papper_Reading/SigLIP/SigLIP.jpg
+ogImage: ./SigLIP.jpg
 description: "SigLIP 论文阅读笔记：从 CLIP 双向交叉熵到 Sigmoid 对比损失的解耦设计与分布式轮转计算优化。"
 ---
 
-![SigLIP](../../assets/images/Papper_Reading/SigLIP/SigLIP.jpg)
+![SigLIP](./SigLIP.jpg)
 
 ## 从对比学习到SigLIP
 
@@ -25,7 +25,7 @@ description: "SigLIP 论文阅读笔记：从 CLIP 双向交叉熵到 Sigmoid �
 
 所以提出了对比学习, 这是一种无监督学习(自监督学习), 通过学习 \<image, text\> 配对, 将图片和语义嵌入到同一种空间中, 将图片和对应文本建立联系, 模型就能看懂图片的语义了。 `CLIP`是这个领域的代表性工作, 其预训练的`VIT` 被广泛用作多模态大模型的 `vision encoder`. `CLIP` 结构如图所示:
 
-![CLIP](../../assets/images/Papper_Reading/SigLIP/CLIP-architecture.png)
+![CLIP](./CLIP-architecture.png)
 
 左图是 `pre-training` 的结构, 通过训练图像编码器和文本编码器, 让它们把语义匹配的图像与文本映射到同一个向量空间中的相近位置。 计算出所有图片和文本之间的相似度, 希望对角线(正样本)的相似度大, 负样本的相似小, 使用双向的交叉熵损失来训练。本质上可以看成是两个多分类问题。
 
@@ -116,7 +116,7 @@ $$
 
 `CLIP` 在算 `softmax` 的时候需要两次 `all-gather` 操作, 把不同 GPU 的 feature 汇聚,开销很大, 同时每个GPU都需要保存一个 batch 的feature, 然后才能计算 `softmax`, 而文中提出的实现不需要使用 `all-gather` 操作, 只需要 $D$ 次轮转即可, 同时只需要保存 $b\times b$ 的 logits, 计算完即可释放, 显存开销也小。 具体如下图所示:
 
-![SigLIP](../../assets/images/Papper_Reading/SigLIP/SigLIP-sigmoid.png)
+![SigLIP](./SigLIP-sigmoid.png)
 
 一个 batch 有 12 个样本, 分到 3 个设备中分别计算, 每次都以计算loss的一部分最后相加即可, 3个设备只需要轮转3次。
 每轮拿到一个文本特征块，计算当前 $b\times b$ 图文对的 sigmoid loss，把这个标量加到总 loss 中，然后当前 logits 块就不再需要了，可以释放并处理下一块。
@@ -125,6 +125,6 @@ $$
 
 文章做了大量实验, 有一个很明显的问题是 SigLIP 在小 batch 时的效果比 CLIP 好, 同时 SigLIP 由于计算方式更少的计算资源。
 
-![实验1](../../assets/images/Papper_Reading/SigLIP/exp1.png)
+![实验1](./exp1.png)
 
 同时作者发现 batch 在 $32k$ 时趋于饱和, 而大的 batch 需要更多的时间和样本训练才能达到更好的效果。

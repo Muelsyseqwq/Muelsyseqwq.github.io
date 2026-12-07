@@ -9,11 +9,11 @@ tags:
   - LMM inference
   - Paper Reading
 series: Paper Reading
-ogImage: ../../assets/images/Papper_Reading/TOFC/TOFC.png
+ogImage: ./TOFC.png
 description: "TOFC 论文精读与延伸实验：端边协同多模态特征压缩，以及基于 COCO 的 PCA、AE、β-VAE 与 VQ-VAE 率失真对比验证。"
 ---
 
-![TOFC](../../assets/images/Papper_Reading/TOFC/TOFC.png)
+![TOFC](./TOFC.png)
 
 ## 这篇文章做了什么?
 
@@ -21,13 +21,13 @@ description: "TOFC 论文精读与延伸实验：端边协同多模态特征压�
 
 首先, 目前我们使用的 AI 基本上都是 'Server Only', 也就是用户端只管发, 计算推理全在 Server 端, 首先这样传输的数据压缩方式一般是传统的压缩方式(比如 pixel 的), 会有冗余信息比如好多像素都是在描述 `sky`, 最后真正对 inference 有用的可能很少, 同时这种压缩力度不够大(这些冗余信息可以压缩), 不仅在通信上会有延迟, 在计算上 LMM 通过 vision encoder 得到的视觉 token 更多, 导致 Server 端计算量很大, 从而导致面对实时性的任务表现效果很差。 我能想到的比如在具身的场景中中, 越快的推理意味着越快的行动。还有自动驾驶, 需要及时的推理保证紧急情况下的安全性。所以这篇文章使用了一个 LMM '云端协同推理' 的框架 (a device-edge co-inference framework),在此基础上提出了任务驱动的特征压缩方法。
 
-![Fig1](../../assets/images/Papper_Reading/TOFC/Fig1.png)
+![Fig1](./Fig1.png)
 
 ### LMM 怎么工作的?
 
 如下图所示(图片来自https://arxiv.org/abs/2402.12451), 现在的LMM 基本上由三个部分构成: a visual encoder, a language model, and an adapter module that connects visual inputs to the textual space. 将 encoder 得到的 vision feature 通过 adapter 变成 LLM 可以理解的 语义信息, 从而使用 LLM 进行推理, 这种方式利用了预训练的 vision encoder 比如 Clip, 推理也可以使用预训练的 LLM(不过也有自己重新训练的,像 LLaVA。)。这种方式是很高效且便宜的, 不再需要从头开始 train 一个 model。
 
-![LMM-architecture](../../assets/images/Papper_Reading/TOFC/LMM-architecture.png)
+![LMM-architecture](./LMM-architecture.png)
 
 ### Task-Oriented Communication
 
@@ -41,7 +41,7 @@ description: "TOFC 论文精读与延伸实验：端边协同多模态特征压�
 
 文章的整体架构图如下所示:
 
-![Fig2](../../assets/images/Papper_Reading/TOFC/Fig2.png)
+![Fig2](./Fig2.png)
 
 ### System Model
 
@@ -253,7 +253,7 @@ $$
 
 图片是多样的, 单纯的一个熵模型编码所有特征的熵会大一点, 所以文章引入了MoE。
 
-![MoE](../../assets/images/Papper_Reading/TOFC/MoE.png)
+![MoE](./MoE.png)
 
 通过 Router 网络求得一个对 16 个专家的分数 通过带温度的 Softmax 变成权重 $w_{n,i}$, 权重和每个 Entropy Model 做点积, 最后得到最终的特征。 注意 train的时候是在一台设备进行的。推理的时候使用的权重计算最高的专家。
 
@@ -331,7 +331,7 @@ $$
 
 之前我对熵模型的理解有点问题, 准确来说 熵模型是一种减少传输 bit 数的方法, 使用预测的分布, 比如文中使用的是拉普拉斯分布, 根据预测的参数得到一张概率表, 比如 `0` 这个数 出现的概率是 `0.5`, 算数编码器根据这个概率表编码从而减少传输的信息, 用于变成更短的 bitstream, 跟 `AE`, `VAE`是有区别的, 并且并不需要采样, 只需要 通过 $\mu$ 恢复即可。具体如下图所示:
 
-![熵编码](../../assets/images/Papper_Reading/TOFC/entropy.png)
+![熵编码](./entropy.png)
 
 不过对于降维我做了一些尝试, 说不定 `VAE` 可以用在这里。
 
@@ -383,7 +383,7 @@ PCA 的结果确实显示出低秩结构。达到 90%、95% 和 99% 累计方差
 | PCA-576 |         0.11 |         6025.88 |     0.952076 |     0.286041 |
 | PCA-768 |         0.29 |         6024.36 | **0.968807** | **0.186376** |
 
-![PCA 量化后的实际码率与特征余弦](../../assets/images/Papper_Reading/TOFC/PCA-rate-distortion.png)
+![PCA 量化后的实际码率与特征余弦](./PCA-rate-distortion.png)
 
 这张图里 TOFC 的点明显高于三条 PCA 曲线。即使给 PCA 几乎相同的字节数，重建质量仍然追不上 TOFC，因为 PCA 截断本身已经丢掉了一部分信息。384 维太激进，768 维相对合理。比如 `768D, q=0.40` 的 payload 是 5318.20 B/图，比 TOFC 少 11.74%，余弦仍有 0.964708。
 
@@ -435,7 +435,7 @@ $$
 | 约 4.65 KB/图 |     0.956525 | **0.956810** |     -0.000284 |
 | 约 6.16 KB/图 |     0.965391 | **0.969237** |     -0.003846 |
 
-![PCA、AE、VAE、VQ-VAE 与 TOFC 的率失真比较](../../assets/images/Papper_Reading/TOFC/learned-rate-distortion.png)
+![PCA、AE、VAE、VQ-VAE 与 TOFC 的率失真比较](./learned-rate-distortion.png)
 
 VQ-VAE 只在最激进的 3.24 KB/图区间明确超过同码率 PCA；到了中高码率，两者持平或 PCA 更好。离散 latent 的价值目前出现在低码率端，还不能说 VQ-VAE 全面优于 PCA，更没有超过 TOFC。
 
