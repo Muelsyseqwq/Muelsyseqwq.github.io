@@ -8,28 +8,36 @@ export interface SeriesMeta {
 
 const KNOWN_SERIES: Record<string, SeriesMeta> = {
   "MIT 6.S081": {
-    title: "MIT 6.S081 · 操作系统",
+    title: "MIT 6.S081 · Operating Systems",
     badge: "Systems",
     description:
-      "基于 RISC-V 与 xv6 的操作系统实验记录，从系统调用、进程通信到内核机制逐步拆解实现细节。",
+      "Operating system labs on RISC-V and xv6 — system calls, processes, pipes, page tables, and kernel internals.",
     order: "asc",
     priority: 1,
   },
   CS144: {
-    title: "CS144 · 计算机网络",
+    title: "CS144 · Computer Networking",
     badge: "Networking",
     description:
-      "Stanford CS144 计算机网络实验笔记，动手用现代 C++ 从零构建 ByteStream、流重组器与 TCP 协议栈。",
+      "Stanford CS144 networking labs — building ByteStream, Stream Reassembler, and a working TCP stack in modern C++.",
     order: "asc",
     priority: 2,
   },
+  "Missing Semester": {
+    title: "Missing Semester",
+    badge: "Tools",
+    description:
+      "MIT's Missing Semester of Your CS Education — shell scripting, command-line utilities, data wrangling, and Git.",
+    order: "asc",
+    priority: 3,
+  },
   "Paper Reading": {
-    title: "Paper Reading · 论文精读",
+    title: "Paper Reading",
     badge: "Research",
     description:
-      "聚焦多模态大模型（LMM）、端边协同推理、特征压缩与参数高效微调的论文笔记与复现思考。",
+      "Notes and experiments on multimodal LLMs, device-edge co-inference, task-oriented feature compression, and quantization.",
     order: "desc",
-    priority: 3,
+    priority: 4,
   },
 };
 
@@ -38,7 +46,7 @@ export function getSeriesMeta(seriesName: string): SeriesMeta {
     KNOWN_SERIES[seriesName] ?? {
       title: seriesName,
       badge: "Series",
-      description: `${seriesName} 专题系列文章与学习笔记。`,
+      description: `Posts and structured notes in the ${seriesName} series.`,
       order: "desc",
       priority: 99,
     }

@@ -1,5 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import { getRelativeLocaleUrl } from "astro:i18n";
+import profileImage from "@/assets/images/profile.png";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconArchive from "@/assets/icons/IconArchive.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
@@ -53,12 +55,14 @@ const searchHref = getRelativeLocaleUrl(locale, "search");
         href={getRelativeLocaleUrl(locale, "")}
         class="group flex items-center gap-2.5 py-1 text-lg font-bold tracking-tight whitespace-nowrap sm:text-xl"
       >
-        <span
+        <Image
+          src={profileImage}
+          width={72}
+          height={72}
+          alt=""
           aria-hidden="true"
-          class="from-accent inline-flex size-7 items-center justify-center rounded-lg bg-linear-to-br to-sky-600 text-xs font-extrabold text-white shadow-xs transition-transform duration-200 group-hover:scale-105"
-        >
-          M
-        </span>
+          class="border-border size-8 shrink-0 rounded-lg border object-cover object-[62%_28%] shadow-xs transition-transform duration-200 group-hover:scale-105"
+        />
         <span class="group-hover:text-accent transition-colors">
           {site.title}
         </span>

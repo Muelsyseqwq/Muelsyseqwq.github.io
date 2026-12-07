@@ -74,9 +74,11 @@ const collections = Object.entries(groupedPosts)
                     </h2>
                   </div>
                   <span class="text-muted-foreground shrink-0 text-sm tabular-nums">
-                    {tplStr(t.pages.collectionCount, {
-                      count: seriesPosts.length,
-                    })}
+                    {seriesPosts.length === 1
+                      ? "1 post"
+                      : tplStr(t.pages.collectionCount, {
+                          count: seriesPosts.length,
+                        })}
                   </span>
                 </div>
                 <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
@@ -92,7 +94,9 @@ const collections = Object.entries(groupedPosts)
           ))}
         </div>
       ) : (
-        <p class="text-muted-foreground py-8 text-center">暂无专栏内容</p>
+        <p class="text-muted-foreground py-8 text-center">
+          No collections yet.
+        </p>
       )
     }
   </Main>

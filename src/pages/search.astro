@@ -93,7 +93,7 @@ const tagCounts = Object.fromEntries(
       if (import.meta.env.DEV) {
         pageFindSearch.innerHTML = `
             <div class="bg-surface border border-border rounded-xl p-4 space-y-2 mb-4 text-sm">
-              <p><strong>本地开发提示：</strong>首次在开发模式下预览搜索结果前，请先执行一次生产构建以生成索引。</p>
+              <p><strong>DEV mode note:</strong> Run a production build once to generate the Pagefind index for local search preview.</p>
               <code class="block bg-muted text-foreground px-3 py-1.5 rounded-md font-mono text-xs">npm run build</code>
             </div>
           `;

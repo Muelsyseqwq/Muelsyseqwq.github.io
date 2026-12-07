@@ -16,7 +16,14 @@ const posts = defineCollection({
       featured: z.boolean().optional(),
       draft: z.boolean().optional(),
       tags: z.array(z.string()).default(["others"]),
-      series: z.string().optional(),
+      series: z
+        .union([z.string(), z.array(z.string())])
+        .nullish()
+        .transform(val => {
+          const raw = Array.isArray(val) ? val[0] : val;
+          const trimmed = raw?.trim();
+          return trimmed ? trimmed : undefined;
+        }),
       ogImage: image().or(z.string()).optional(),
       description: z.string(),
       canonicalURL: z.string().optional(),
