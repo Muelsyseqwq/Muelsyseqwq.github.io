@@ -8,15 +8,24 @@
       "author: Muelsyse",
       "pubDatetime: $CURRENT_YEAR-$CURRENT_MONTH-${CURRENT_DATE}T$CURRENT_HOUR:$CURRENT_MINUTE:$CURRENT_SECOND+08:00",
       "featured: false",
-      "draft: true",
+      "draft: false",
       "tags:",
       "  - $2",
-      "series: $3",
-      "description: $4",
+      "series: ${3|Missing Semester,CS144,MIT 6.S081,Paper Reading|}",
+      "ogImage: ./${4:cover.jpg}",
+      "description: \"$5\"",
       "---",
       "",
-      "$0",
+      "$0"
     ],
-    "description": "Create a blog post with collection metadata",
+    "description": "Create a new blog post frontmatter with current Beijing time"
   },
+  "Current Beijing datetime": {
+    "scope": "markdown",
+    "prefix": "now",
+    "body": [
+      "$CURRENT_YEAR-$CURRENT_MONTH-${CURRENT_DATE}T$CURRENT_HOUR:$CURRENT_MINUTE:$CURRENT_SECOND+08:00"
+    ],
+    "description": "Insert current ISO-8601 Beijing datetime (+08:00)"
+  }
 }
